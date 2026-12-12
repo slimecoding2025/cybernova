@@ -1,0 +1,38 @@
+# CYBERNOVA — PostgreSQL + Redis + app (API and built frontend on :8000)
+# Usage: cp .env.example .env  &&  edit SECRET_KEY / BOOTSTRAP_ADMIN_PASSWORD / OPENROUTER_API_KEY  &&  docker compose up --build
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cybernova
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cybernova}
+      POSTGRES_DB: cybernova
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cybernova -d cybernova"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  app:
+    build:
+      context: .
+      dockerfile: infrastructure/Dockerfile
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql+psycopg://cybernova:${POSTGRES_PASSWORD:-cybernova}@postgres:5432/cybernova
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000}
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+volumes:
+  pgdata:
