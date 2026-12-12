@@ -1,0 +1,51 @@
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; --cut: 10px; }
+html, body, #root { height: 100%; }
+body {
+  @apply bg-obsidian text-ice font-sans antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 78% -10%, rgba(139,92,246,.10), transparent 60%),
+    radial-gradient(900px 500px at -5% 110%, rgba(0,229,255,.06), transparent 60%);
+  background-attachment: fixed;
+}
+::selection { background: rgba(0,229,255,.28); }
+:focus-visible { outline: 2px solid #00E5FF; outline-offset: 2px; }
+* { scrollbar-width: thin; scrollbar-color: #26314a transparent; }
+
+/* chamfered HUD panel: corner cuts instead of rounded cards */
+@layer components {
+  .hud {
+    @apply relative bg-space/80 border border-line;
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  .hud::before, .hud::after { content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none; }
+  .hud::before { top: 0; right: 0; border-top: 1px solid rgba(0,229,255,.7); border-right: 1px solid rgba(0,229,255,.7); }
+  .hud::after { bottom: 0; left: 0; border-bottom: 1px solid rgba(139,92,246,.7); border-left: 1px solid rgba(139,92,246,.7); }
+  .label { @apply font-mono text-[10px] uppercase tracking-hud text-silver; }
+  .num { @apply font-mono tabular-nums; }
+  .btn {
+    @apply inline-flex items-center gap-2 px-3.5 py-2 font-mono text-[11px] uppercase tracking-widest border border-cyan/50 text-cyan
+      transition-colors hover:bg-cyan/10 disabled:opacity-40 disabled:cursor-not-allowed;
+    clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  }
+  .btn-violet { @apply border-violet/60 text-violet hover:bg-violet/10; }
+  .btn-danger { @apply border-crit/60 text-crit hover:bg-crit/10; }
+  .btn-ok { @apply border-ok/60 text-ok hover:bg-ok/10; }
+  .btn-ghost { @apply border-line text-silver hover:text-ice hover:bg-white/5; }
+  .field { @apply w-full bg-obsidian/70 border border-line px-3 py-2 font-mono text-xs text-ice placeholder:text-silver/50 focus:border-cyan/70 focus:outline-none; }
+  .th { @apply label text-left font-normal px-3 py-2 border-b border-line whitespace-nowrap; }
+  .td { @apply px-3 py-2.5 border-b border-line/60 text-[13px] align-top; }
+}
+.grid-bg {
+  background-image: linear-gradient(rgba(141,154,170,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(141,154,170,.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
