@@ -1,4 +1,4 @@
-"""initial schema
+"""initial_schema
 
 Revision ID: 0001
 Revises: 
@@ -24,9 +24,7 @@ def upgrade() -> None:
     sa.Column('id', sa.String(length=36), nullable=False),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('agents', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_agents_key'), ['key'], unique=True)
-
+    op.create_index(op.f('ix_agents_key'), 'agents', ['key'], unique=True)
     op.create_table('model_usage',
     sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
     sa.Column('agent_key', sa.String(length=32), nullable=False),
@@ -45,10 +43,8 @@ def upgrade() -> None:
     sa.Column('id', sa.String(length=36), nullable=False),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('model_usage', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_model_usage_agent_key'), ['agent_key'], unique=False)
-        batch_op.create_index(batch_op.f('ix_model_usage_created_at'), ['created_at'], unique=False)
-
+    op.create_index(op.f('ix_model_usage_agent_key'), 'model_usage', ['agent_key'], unique=False)
+    op.create_index(op.f('ix_model_usage_created_at'), 'model_usage', ['created_at'], unique=False)
     op.create_table('roles',
     sa.Column('name', sa.String(length=40), nullable=False),
     sa.Column('description', sa.String(length=255), nullable=False),
@@ -96,9 +92,7 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['role_id'], ['roles.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('users', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_users_email'), ['email'], unique=True)
-
+    op.create_index(op.f('ix_users_email'), 'users', ['email'], unique=True)
     op.create_table('audit_events',
     sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
     sa.Column('user_id', sa.String(length=36), nullable=True),
@@ -113,11 +107,9 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('audit_events', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_audit_events_action'), ['action'], unique=False)
-        batch_op.create_index(batch_op.f('ix_audit_events_created_at'), ['created_at'], unique=False)
-        batch_op.create_index(batch_op.f('ix_audit_events_user_id'), ['user_id'], unique=False)
-
+    op.create_index(op.f('ix_audit_events_action'), 'audit_events', ['action'], unique=False)
+    op.create_index(op.f('ix_audit_events_created_at'), 'audit_events', ['created_at'], unique=False)
+    op.create_index(op.f('ix_audit_events_user_id'), 'audit_events', ['user_id'], unique=False)
     op.create_table('cloud_environments',
     sa.Column('name', sa.String(length=120), nullable=False),
     sa.Column('provider', sa.String(length=20), nullable=False),
@@ -146,16 +138,14 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('sessions', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_sessions_expires_at'), ['expires_at'], unique=False)
-        batch_op.create_index(batch_op.f('ix_sessions_token_hash'), ['token_hash'], unique=True)
-        batch_op.create_index(batch_op.f('ix_sessions_user_id'), ['user_id'], unique=False)
-
+    op.create_index(op.f('ix_sessions_expires_at'), 'sessions', ['expires_at'], unique=False)
+    op.create_index(op.f('ix_sessions_token_hash'), 'sessions', ['token_hash'], unique=True)
+    op.create_index(op.f('ix_sessions_user_id'), 'sessions', ['user_id'], unique=False)
     op.create_table('workflows',
     sa.Column('created_by', sa.String(length=36), nullable=True),
     sa.Column('task', sa.Text(), nullable=False),
     sa.Column('task_type', sa.String(length=40), nullable=False),
-    sa.Column('status', sa.String(length=20), nullable=False),
+    sa.Column('status', sa.String(length=32), nullable=False),
     sa.Column('scope', sa.JSON(), nullable=False),
     sa.Column('dry_run', sa.Boolean(), nullable=False),
     sa.Column('max_steps', sa.Integer(), nullable=False),
@@ -166,7 +156,7 @@ def upgrade() -> None:
     sa.Column('plan', sa.JSON(), nullable=False),
     sa.Column('report', sa.JSON(), nullable=True),
     sa.Column('error', sa.Text(), nullable=True),
-    sa.Column('provenance', sa.String(length=20), nullable=False),
+    sa.Column('provenance', sa.String(length=32), nullable=False),
     sa.Column('started_at', sa.DateTime(timezone=True), nullable=True),
     sa.Column('finished_at', sa.DateTime(timezone=True), nullable=True),
     sa.Column('id', sa.String(length=36), nullable=False),
@@ -175,13 +165,11 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['created_by'], ['users.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('workflows', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_workflows_status'), ['status'], unique=False)
-
+    op.create_index(op.f('ix_workflows_status'), 'workflows', ['status'], unique=False)
     op.create_table('agent_executions',
     sa.Column('agent_key', sa.String(length=32), nullable=False),
     sa.Column('workflow_id', sa.String(length=36), nullable=True),
-    sa.Column('status', sa.String(length=20), nullable=False),
+    sa.Column('status', sa.String(length=32), nullable=False),
     sa.Column('model', sa.String(length=160), nullable=False),
     sa.Column('input_summary', sa.JSON(), nullable=False),
     sa.Column('output', sa.JSON(), nullable=True),
@@ -198,11 +186,9 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['workflow_id'], ['workflows.id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('agent_executions', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_agent_executions_agent_key'), ['agent_key'], unique=False)
-        batch_op.create_index(batch_op.f('ix_agent_executions_workflow_id'), ['workflow_id'], unique=False)
-        batch_op.create_index('ix_exec_agent_started', ['agent_key', 'started_at'], unique=False)
-
+    op.create_index(op.f('ix_agent_executions_agent_key'), 'agent_executions', ['agent_key'], unique=False)
+    op.create_index(op.f('ix_agent_executions_workflow_id'), 'agent_executions', ['workflow_id'], unique=False)
+    op.create_index('ix_exec_agent_started', 'agent_executions', ['agent_key', 'started_at'], unique=False)
     op.create_table('evidence_records',
     sa.Column('environment_id', sa.String(length=36), nullable=True),
     sa.Column('kind', sa.String(length=24), nullable=False),
@@ -220,14 +206,12 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['environment_id'], ['cloud_environments.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('evidence_records', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_evidence_records_actor'), ['actor'], unique=False)
-        batch_op.create_index(batch_op.f('ix_evidence_records_environment_id'), ['environment_id'], unique=False)
-        batch_op.create_index(batch_op.f('ix_evidence_records_event_time'), ['event_time'], unique=False)
-        batch_op.create_index(batch_op.f('ix_evidence_records_event_type'), ['event_type'], unique=False)
-        batch_op.create_index(batch_op.f('ix_evidence_records_kind'), ['kind'], unique=False)
-        batch_op.create_index(batch_op.f('ix_evidence_records_src_ip'), ['src_ip'], unique=False)
-
+    op.create_index(op.f('ix_evidence_records_actor'), 'evidence_records', ['actor'], unique=False)
+    op.create_index(op.f('ix_evidence_records_environment_id'), 'evidence_records', ['environment_id'], unique=False)
+    op.create_index(op.f('ix_evidence_records_event_time'), 'evidence_records', ['event_time'], unique=False)
+    op.create_index(op.f('ix_evidence_records_event_type'), 'evidence_records', ['event_type'], unique=False)
+    op.create_index(op.f('ix_evidence_records_kind'), 'evidence_records', ['kind'], unique=False)
+    op.create_index(op.f('ix_evidence_records_src_ip'), 'evidence_records', ['src_ip'], unique=False)
     op.create_table('incidents',
     sa.Column('environment_id', sa.String(length=36), nullable=True),
     sa.Column('title', sa.String(length=300), nullable=False),
@@ -246,10 +230,8 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['workflow_id'], ['workflows.id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('incidents', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_incidents_severity'), ['severity'], unique=False)
-        batch_op.create_index(batch_op.f('ix_incidents_status'), ['status'], unique=False)
-
+    op.create_index(op.f('ix_incidents_severity'), 'incidents', ['severity'], unique=False)
+    op.create_index(op.f('ix_incidents_status'), 'incidents', ['status'], unique=False)
     op.create_table('infrastructure_assets',
     sa.Column('environment_id', sa.String(length=36), nullable=False),
     sa.Column('name', sa.String(length=200), nullable=False),
@@ -269,11 +251,9 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['environment_id'], ['cloud_environments.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('infrastructure_assets', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_infrastructure_assets_asset_type'), ['asset_type'], unique=False)
-        batch_op.create_index(batch_op.f('ix_infrastructure_assets_environment_id'), ['environment_id'], unique=False)
-        batch_op.create_index('ux_asset_env_name', ['environment_id', 'name'], unique=True)
-
+    op.create_index(op.f('ix_infrastructure_assets_asset_type'), 'infrastructure_assets', ['asset_type'], unique=False)
+    op.create_index(op.f('ix_infrastructure_assets_environment_id'), 'infrastructure_assets', ['environment_id'], unique=False)
+    op.create_index('ux_asset_env_name', 'infrastructure_assets', ['environment_id', 'name'], unique=True)
     op.create_table('remediation_proposals',
     sa.Column('environment_id', sa.String(length=36), nullable=True),
     sa.Column('workflow_id', sa.String(length=36), nullable=True),
@@ -286,7 +266,7 @@ def upgrade() -> None:
     sa.Column('risk_notes', sa.Text(), nullable=False),
     sa.Column('consequential', sa.Boolean(), nullable=False),
     sa.Column('generated_patch', sa.Text(), nullable=False),
-    sa.Column('status', sa.String(length=20), nullable=False),
+    sa.Column('status', sa.String(length=32), nullable=False),
     sa.Column('dry_run_result', sa.JSON(), nullable=True),
     sa.Column('execution_result', sa.JSON(), nullable=True),
     sa.Column('rollback_info', sa.JSON(), nullable=True),
@@ -299,16 +279,14 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['workflow_id'], ['workflows.id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('remediation_proposals', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_remediation_proposals_action_type'), ['action_type'], unique=False)
-        batch_op.create_index(batch_op.f('ix_remediation_proposals_status'), ['status'], unique=False)
-
+    op.create_index(op.f('ix_remediation_proposals_action_type'), 'remediation_proposals', ['action_type'], unique=False)
+    op.create_index(op.f('ix_remediation_proposals_status'), 'remediation_proposals', ['status'], unique=False)
     op.create_table('workflow_steps',
     sa.Column('workflow_id', sa.String(length=36), nullable=False),
     sa.Column('seq', sa.Integer(), nullable=False),
     sa.Column('agent_key', sa.String(length=32), nullable=False),
     sa.Column('depends_on', sa.JSON(), nullable=False),
-    sa.Column('status', sa.String(length=20), nullable=False),
+    sa.Column('status', sa.String(length=32), nullable=False),
     sa.Column('purpose', sa.String(length=255), nullable=False),
     sa.Column('execution_id', sa.String(length=36), nullable=True),
     sa.Column('started_at', sa.DateTime(timezone=True), nullable=True),
@@ -317,9 +295,7 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['workflow_id'], ['workflows.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('workflow_steps', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_workflow_steps_workflow_id'), ['workflow_id'], unique=False)
-
+    op.create_index(op.f('ix_workflow_steps_workflow_id'), 'workflow_steps', ['workflow_id'], unique=False)
     op.create_table('approval_records',
     sa.Column('proposal_id', sa.String(length=36), nullable=False),
     sa.Column('user_id', sa.String(length=36), nullable=False),
@@ -331,9 +307,7 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('approval_records', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_approval_records_proposal_id'), ['proposal_id'], unique=False)
-
+    op.create_index(op.f('ix_approval_records_proposal_id'), 'approval_records', ['proposal_id'], unique=False)
     op.create_table('security_findings',
     sa.Column('environment_id', sa.String(length=36), nullable=True),
     sa.Column('asset_id', sa.String(length=36), nullable=True),
@@ -356,14 +330,12 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['environment_id'], ['cloud_environments.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('security_findings', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_security_findings_asset_id'), ['asset_id'], unique=False)
-        batch_op.create_index(batch_op.f('ix_security_findings_category'), ['category'], unique=False)
-        batch_op.create_index(batch_op.f('ix_security_findings_environment_id'), ['environment_id'], unique=False)
-        batch_op.create_index(batch_op.f('ix_security_findings_rule_id'), ['rule_id'], unique=False)
-        batch_op.create_index(batch_op.f('ix_security_findings_severity'), ['severity'], unique=False)
-        batch_op.create_index(batch_op.f('ix_security_findings_status'), ['status'], unique=False)
-
+    op.create_index(op.f('ix_security_findings_asset_id'), 'security_findings', ['asset_id'], unique=False)
+    op.create_index(op.f('ix_security_findings_category'), 'security_findings', ['category'], unique=False)
+    op.create_index(op.f('ix_security_findings_environment_id'), 'security_findings', ['environment_id'], unique=False)
+    op.create_index(op.f('ix_security_findings_rule_id'), 'security_findings', ['rule_id'], unique=False)
+    op.create_index(op.f('ix_security_findings_severity'), 'security_findings', ['severity'], unique=False)
+    op.create_index(op.f('ix_security_findings_status'), 'security_findings', ['status'], unique=False)
     op.create_table('threat_alerts',
     sa.Column('environment_id', sa.String(length=36), nullable=True),
     sa.Column('incident_id', sa.String(length=36), nullable=True),
@@ -386,13 +358,11 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['incident_id'], ['incidents.id'], ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('threat_alerts', schema=None) as batch_op:
-        batch_op.create_index(batch_op.f('ix_threat_alerts_environment_id'), ['environment_id'], unique=False)
-        batch_op.create_index(batch_op.f('ix_threat_alerts_incident_id'), ['incident_id'], unique=False)
-        batch_op.create_index(batch_op.f('ix_threat_alerts_rule'), ['rule'], unique=False)
-        batch_op.create_index(batch_op.f('ix_threat_alerts_severity'), ['severity'], unique=False)
-        batch_op.create_index(batch_op.f('ix_threat_alerts_status'), ['status'], unique=False)
-
+    op.create_index(op.f('ix_threat_alerts_environment_id'), 'threat_alerts', ['environment_id'], unique=False)
+    op.create_index(op.f('ix_threat_alerts_incident_id'), 'threat_alerts', ['incident_id'], unique=False)
+    op.create_index(op.f('ix_threat_alerts_rule'), 'threat_alerts', ['rule'], unique=False)
+    op.create_index(op.f('ix_threat_alerts_severity'), 'threat_alerts', ['severity'], unique=False)
+    op.create_index(op.f('ix_threat_alerts_status'), 'threat_alerts', ['status'], unique=False)
     op.create_table('vulnerabilities',
     sa.Column('environment_id', sa.String(length=36), nullable=True),
     sa.Column('asset_id', sa.String(length=36), nullable=True),
@@ -419,115 +389,81 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['environment_id'], ['cloud_environments.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
     )
-    with op.batch_alter_table('vulnerabilities', schema=None) as batch_op:
-        batch_op.create_index('ix_vuln_cve_target', ['cve_id', 'target', 'package'], unique=False)
-        batch_op.create_index(batch_op.f('ix_vulnerabilities_asset_id'), ['asset_id'], unique=False)
-        batch_op.create_index(batch_op.f('ix_vulnerabilities_cve_id'), ['cve_id'], unique=False)
-        batch_op.create_index(batch_op.f('ix_vulnerabilities_environment_id'), ['environment_id'], unique=False)
-        batch_op.create_index(batch_op.f('ix_vulnerabilities_severity'), ['severity'], unique=False)
-        batch_op.create_index(batch_op.f('ix_vulnerabilities_status'), ['status'], unique=False)
-
+    op.create_index('ix_vuln_cve_target', 'vulnerabilities', ['cve_id', 'target', 'package'], unique=False)
+    op.create_index(op.f('ix_vulnerabilities_asset_id'), 'vulnerabilities', ['asset_id'], unique=False)
+    op.create_index(op.f('ix_vulnerabilities_cve_id'), 'vulnerabilities', ['cve_id'], unique=False)
+    op.create_index(op.f('ix_vulnerabilities_environment_id'), 'vulnerabilities', ['environment_id'], unique=False)
+    op.create_index(op.f('ix_vulnerabilities_severity'), 'vulnerabilities', ['severity'], unique=False)
+    op.create_index(op.f('ix_vulnerabilities_status'), 'vulnerabilities', ['status'], unique=False)
     # ### end Alembic commands ###
 
 
 def downgrade() -> None:
     # ### commands auto generated by Alembic - please adjust! ###
-    with op.batch_alter_table('vulnerabilities', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_vulnerabilities_status'))
-        batch_op.drop_index(batch_op.f('ix_vulnerabilities_severity'))
-        batch_op.drop_index(batch_op.f('ix_vulnerabilities_environment_id'))
-        batch_op.drop_index(batch_op.f('ix_vulnerabilities_cve_id'))
-        batch_op.drop_index(batch_op.f('ix_vulnerabilities_asset_id'))
-        batch_op.drop_index('ix_vuln_cve_target')
-
+    op.drop_index(op.f('ix_vulnerabilities_status'), table_name='vulnerabilities')
+    op.drop_index(op.f('ix_vulnerabilities_severity'), table_name='vulnerabilities')
+    op.drop_index(op.f('ix_vulnerabilities_environment_id'), table_name='vulnerabilities')
+    op.drop_index(op.f('ix_vulnerabilities_cve_id'), table_name='vulnerabilities')
+    op.drop_index(op.f('ix_vulnerabilities_asset_id'), table_name='vulnerabilities')
+    op.drop_index('ix_vuln_cve_target', table_name='vulnerabilities')
     op.drop_table('vulnerabilities')
-    with op.batch_alter_table('threat_alerts', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_threat_alerts_status'))
-        batch_op.drop_index(batch_op.f('ix_threat_alerts_severity'))
-        batch_op.drop_index(batch_op.f('ix_threat_alerts_rule'))
-        batch_op.drop_index(batch_op.f('ix_threat_alerts_incident_id'))
-        batch_op.drop_index(batch_op.f('ix_threat_alerts_environment_id'))
-
+    op.drop_index(op.f('ix_threat_alerts_status'), table_name='threat_alerts')
+    op.drop_index(op.f('ix_threat_alerts_severity'), table_name='threat_alerts')
+    op.drop_index(op.f('ix_threat_alerts_rule'), table_name='threat_alerts')
+    op.drop_index(op.f('ix_threat_alerts_incident_id'), table_name='threat_alerts')
+    op.drop_index(op.f('ix_threat_alerts_environment_id'), table_name='threat_alerts')
     op.drop_table('threat_alerts')
-    with op.batch_alter_table('security_findings', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_security_findings_status'))
-        batch_op.drop_index(batch_op.f('ix_security_findings_severity'))
-        batch_op.drop_index(batch_op.f('ix_security_findings_rule_id'))
-        batch_op.drop_index(batch_op.f('ix_security_findings_environment_id'))
-        batch_op.drop_index(batch_op.f('ix_security_findings_category'))
-        batch_op.drop_index(batch_op.f('ix_security_findings_asset_id'))
-
+    op.drop_index(op.f('ix_security_findings_status'), table_name='security_findings')
+    op.drop_index(op.f('ix_security_findings_severity'), table_name='security_findings')
+    op.drop_index(op.f('ix_security_findings_rule_id'), table_name='security_findings')
+    op.drop_index(op.f('ix_security_findings_environment_id'), table_name='security_findings')
+    op.drop_index(op.f('ix_security_findings_category'), table_name='security_findings')
+    op.drop_index(op.f('ix_security_findings_asset_id'), table_name='security_findings')
     op.drop_table('security_findings')
-    with op.batch_alter_table('approval_records', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_approval_records_proposal_id'))
-
+    op.drop_index(op.f('ix_approval_records_proposal_id'), table_name='approval_records')
     op.drop_table('approval_records')
-    with op.batch_alter_table('workflow_steps', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_workflow_steps_workflow_id'))
-
+    op.drop_index(op.f('ix_workflow_steps_workflow_id'), table_name='workflow_steps')
     op.drop_table('workflow_steps')
-    with op.batch_alter_table('remediation_proposals', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_remediation_proposals_status'))
-        batch_op.drop_index(batch_op.f('ix_remediation_proposals_action_type'))
-
+    op.drop_index(op.f('ix_remediation_proposals_status'), table_name='remediation_proposals')
+    op.drop_index(op.f('ix_remediation_proposals_action_type'), table_name='remediation_proposals')
     op.drop_table('remediation_proposals')
-    with op.batch_alter_table('infrastructure_assets', schema=None) as batch_op:
-        batch_op.drop_index('ux_asset_env_name')
-        batch_op.drop_index(batch_op.f('ix_infrastructure_assets_environment_id'))
-        batch_op.drop_index(batch_op.f('ix_infrastructure_assets_asset_type'))
-
+    op.drop_index('ux_asset_env_name', table_name='infrastructure_assets')
+    op.drop_index(op.f('ix_infrastructure_assets_environment_id'), table_name='infrastructure_assets')
+    op.drop_index(op.f('ix_infrastructure_assets_asset_type'), table_name='infrastructure_assets')
     op.drop_table('infrastructure_assets')
-    with op.batch_alter_table('incidents', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_incidents_status'))
-        batch_op.drop_index(batch_op.f('ix_incidents_severity'))
-
+    op.drop_index(op.f('ix_incidents_status'), table_name='incidents')
+    op.drop_index(op.f('ix_incidents_severity'), table_name='incidents')
     op.drop_table('incidents')
-    with op.batch_alter_table('evidence_records', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_evidence_records_src_ip'))
-        batch_op.drop_index(batch_op.f('ix_evidence_records_kind'))
-        batch_op.drop_index(batch_op.f('ix_evidence_records_event_type'))
-        batch_op.drop_index(batch_op.f('ix_evidence_records_event_time'))
-        batch_op.drop_index(batch_op.f('ix_evidence_records_environment_id'))
-        batch_op.drop_index(batch_op.f('ix_evidence_records_actor'))
-
+    op.drop_index(op.f('ix_evidence_records_src_ip'), table_name='evidence_records')
+    op.drop_index(op.f('ix_evidence_records_kind'), table_name='evidence_records')
+    op.drop_index(op.f('ix_evidence_records_event_type'), table_name='evidence_records')
+    op.drop_index(op.f('ix_evidence_records_event_time'), table_name='evidence_records')
+    op.drop_index(op.f('ix_evidence_records_environment_id'), table_name='evidence_records')
+    op.drop_index(op.f('ix_evidence_records_actor'), table_name='evidence_records')
     op.drop_table('evidence_records')
-    with op.batch_alter_table('agent_executions', schema=None) as batch_op:
-        batch_op.drop_index('ix_exec_agent_started')
-        batch_op.drop_index(batch_op.f('ix_agent_executions_workflow_id'))
-        batch_op.drop_index(batch_op.f('ix_agent_executions_agent_key'))
-
+    op.drop_index('ix_exec_agent_started', table_name='agent_executions')
+    op.drop_index(op.f('ix_agent_executions_workflow_id'), table_name='agent_executions')
+    op.drop_index(op.f('ix_agent_executions_agent_key'), table_name='agent_executions')
     op.drop_table('agent_executions')
-    with op.batch_alter_table('workflows', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_workflows_status'))
-
+    op.drop_index(op.f('ix_workflows_status'), table_name='workflows')
     op.drop_table('workflows')
-    with op.batch_alter_table('sessions', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_sessions_user_id'))
-        batch_op.drop_index(batch_op.f('ix_sessions_token_hash'))
-        batch_op.drop_index(batch_op.f('ix_sessions_expires_at'))
-
+    op.drop_index(op.f('ix_sessions_user_id'), table_name='sessions')
+    op.drop_index(op.f('ix_sessions_token_hash'), table_name='sessions')
+    op.drop_index(op.f('ix_sessions_expires_at'), table_name='sessions')
     op.drop_table('sessions')
     op.drop_table('cloud_environments')
-    with op.batch_alter_table('audit_events', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_audit_events_user_id'))
-        batch_op.drop_index(batch_op.f('ix_audit_events_created_at'))
-        batch_op.drop_index(batch_op.f('ix_audit_events_action'))
-
+    op.drop_index(op.f('ix_audit_events_user_id'), table_name='audit_events')
+    op.drop_index(op.f('ix_audit_events_created_at'), table_name='audit_events')
+    op.drop_index(op.f('ix_audit_events_action'), table_name='audit_events')
     op.drop_table('audit_events')
-    with op.batch_alter_table('users', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_users_email'))
-
+    op.drop_index(op.f('ix_users_email'), table_name='users')
     op.drop_table('users')
     op.drop_table('agent_configs')
     op.drop_table('system_config')
     op.drop_table('roles')
-    with op.batch_alter_table('model_usage', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_model_usage_created_at'))
-        batch_op.drop_index(batch_op.f('ix_model_usage_agent_key'))
-
+    op.drop_index(op.f('ix_model_usage_created_at'), table_name='model_usage')
+    op.drop_index(op.f('ix_model_usage_agent_key'), table_name='model_usage')
     op.drop_table('model_usage')
-    with op.batch_alter_table('agents', schema=None) as batch_op:
-        batch_op.drop_index(batch_op.f('ix_agents_key'))
-
+    op.drop_index(op.f('ix_agents_key'), table_name='agents')
     op.drop_table('agents')
     # ### end Alembic commands ###

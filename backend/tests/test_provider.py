@@ -110,3 +110,10 @@ async def test_in_body_rate_limit_error():
     p = prov(lambda req: httpx.Response(200, json={"error": {"code": 429, "message": "x"}}), retries=1)
     with pytest.raises(ProviderRateLimited):
         await p.complete(REQ)
+
+
+def test_status_columns_fit_longest_values():
+    """Regression: PostgreSQL enforces VARCHAR length (SQLite does not)."""
+    from app.models import Workflow, RemediationProposal
+    assert Workflow.__table__.c.status.type.length >= len("completed_with_warnings")
+    assert RemediationProposal.__table__.c.status.type.length >= len("awaiting_manual")

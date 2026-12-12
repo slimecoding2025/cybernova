@@ -172,7 +172,7 @@ class RemediationProposal(Base, IdMixin, TimestampMixin):
     risk_notes: Mapped[str] = mapped_column(Text, default="")
     consequential: Mapped[bool] = mapped_column(Boolean, default=True)
     generated_patch: Mapped[str] = mapped_column(Text, default="")
-    status: Mapped[str] = mapped_column(String(20), default="proposed", index=True)
+    status: Mapped[str] = mapped_column(String(32), default="proposed", index=True)
     # proposed|dry_run_done|approved|rejected|executed|awaiting_manual|rolled_back|failed
     dry_run_result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     execution_result: Mapped[dict | None] = mapped_column(JSON, nullable=True)

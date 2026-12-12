@@ -40,7 +40,7 @@ class Workflow(Base, IdMixin, TimestampMixin):
     created_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     task: Mapped[str] = mapped_column(Text)
     task_type: Mapped[str] = mapped_column(String(40), default="unclassified")
-    status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    status: Mapped[str] = mapped_column(String(32), default="pending", index=True)
     scope: Mapped[dict] = mapped_column(JSON, default=dict)
     dry_run: Mapped[bool] = mapped_column(Boolean, default=True)
     max_steps: Mapped[int] = mapped_column(Integer, default=14)
@@ -51,7 +51,7 @@ class Workflow(Base, IdMixin, TimestampMixin):
     plan: Mapped[list] = mapped_column(JSON, default=list)
     report: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
-    provenance: Mapped[str] = mapped_column(String(20), default="unknown")
+    provenance: Mapped[str] = mapped_column(String(32), default="unknown")
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -66,7 +66,7 @@ class WorkflowStep(Base, IdMixin):
     seq: Mapped[int] = mapped_column(Integer)
     agent_key: Mapped[str] = mapped_column(String(32))
     depends_on: Mapped[list] = mapped_column(JSON, default=list)
-    status: Mapped[str] = mapped_column(String(20), default="pending")
+    status: Mapped[str] = mapped_column(String(32), default="pending")
     purpose: Mapped[str] = mapped_column(String(255), default="")
     execution_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -79,7 +79,7 @@ class AgentExecution(Base, IdMixin):
     __tablename__ = "agent_executions"
     agent_key: Mapped[str] = mapped_column(String(32), index=True)
     workflow_id: Mapped[str | None] = mapped_column(ForeignKey("workflows.id", ondelete="SET NULL"), index=True)
-    status: Mapped[str] = mapped_column(String(20), default="running")  # running|succeeded|degraded|failed|cancelled
+    status: Mapped[str] = mapped_column(String(32), default="running")  # running|succeeded|degraded|failed|cancelled
     model: Mapped[str] = mapped_column(String(160), default="")
     input_summary: Mapped[dict] = mapped_column(JSON, default=dict)
     output: Mapped[dict | None] = mapped_column(JSON, nullable=True)
