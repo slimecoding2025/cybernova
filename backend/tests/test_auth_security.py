@@ -95,3 +95,47 @@ def test_validation_errors_are_safe(admin):
 def test_weak_password_rejected(admin):
     r = admin.post("/api/auth/users", json={"email": "w@example.com", "password": "short", "role": "viewer"})
     assert r.status_code == 422
+
+
+def test_delete_account_requires_password_and_removes_user(admin):
+    from tests.conftest import ADMIN
+    make_user_email = "temp-analyst@example.com"
+    admin.post("/api/auth/users", json={"email": make_user_email, "password": "Another-Str0ng-Pass1", "role": "analyst", "display_name": "T"})
+    from fastapi.testclient import TestClient
+    c2 = TestClient(admin.app)
+    r = c2.post("/api/auth/login", json={"email": make_user_email, "password": "Another-Str0ng-Pass1"})
+    c2.headers["X-CSRF-Token"] = r.json()["csrf_token"]
+    assert c2.request("DELETE", "/api/auth/me", json={"password": "wrong-password-xx"}).status_code == 400
+    assert c2.request("DELETE", "/api/auth/me", json={"password": "Another-Str0ng-Pass1"}).status_code == 200
+    assert c2.get("/api/auth/me").status_code == 401
+    assert c2.post("/api/auth/login", json={"email": make_user_email, "password": "Another-Str0ng-Pass1"}).status_code == 401
+    users = admin.get("/api/auth/users").json()
+    assert make_user_email not in [u["email"] for u in users]
+    assert ADMIN[0] in [u["email"] for u in users]
+
+
+def test_last_admin_cannot_delete_account(admin):
+    from tests.conftest import ADMIN
+    r = admin.request("DELETE", "/api/auth/me", json={"password": ADMIN[1]})
+    assert r.status_code == 409
+
+
+def test_delete_account_anonymises_when_approvals_exist(seeded):
+    from sqlalchemy import select
+
+    from app.core import db as dbmod
+    from app.models import ApprovalRecord, RemediationProposal, User
+    from tests.conftest import ADMIN
+    seeded.post("/api/auth/users", json={"email": "second-admin@example.com", "password": "Another-Str0ng-Pass1", "role": "admin", "display_name": "S"})
+    with dbmod.SessionLocal() as db:
+        me = db.scalar(select(User).where(User.email == ADMIN[0]))
+        p = RemediationProposal(title="t", action_type="config.patch", target_ref="x")
+        db.add(p)
+        db.flush()
+        db.add(ApprovalRecord(proposal_id=p.id, user_id=me.id, decision="reject"))
+        db.commit()
+    r = seeded.request("DELETE", "/api/auth/me", json={"password": ADMIN[1]})
+    assert r.status_code == 200 and r.json()["anonymised"] is True
+    with dbmod.SessionLocal() as db:
+        u = db.scalar(select(User).where(User.email.like("deleted-%")))
+        assert u is not None and u.is_active is False and u.display_name == "Deleted user"

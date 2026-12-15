@@ -54,3 +54,18 @@ describe("Response Center approval workflow", () => {
     expect(await screen.findByText(/cannot and does not change external infrastructure/i)).toBeInTheDocument();
   });
 });
+
+import SystemSettings from "../pages/SystemSettings";
+describe("Delete account", () => {
+  it("requires the password and sends it to DELETE /auth/me", async () => {
+    const calls = mockFetch((u, init) => meRoute(ADMIN)(u) ?? (u === "/api/auth/me" && init?.method === "DELETE" ? { body: { ok: true } } : u === "/api/auth/logout" ? { body: { ok: true } } : u.startsWith("/api/system/status") ? { status: 500, body: { detail: "x" } } : undefined));
+    renderApp(<SystemSettings />);
+    await userEvent.click(await screen.findByRole("tab", { name: "Account" }));
+    await userEvent.click(await screen.findByRole("button", { name: /delete my account/i }));
+    expect(screen.getByRole("button", { name: /permanently delete/i })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText(/enter your password/i), "My-Passw0rd!!");
+    await userEvent.click(screen.getByRole("button", { name: /permanently delete/i }));
+    await waitFor(() => expect(calls.some((c) => c.init?.method === "DELETE")).toBe(true));
+    expect(JSON.parse(calls.find((c) => c.init?.method === "DELETE")!.init!.body as string)).toEqual({ password: "My-Passw0rd!!" });
+  });
+});

@@ -13,7 +13,7 @@ from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.middleware import client_ip
 from app.core.security import hash_password, new_token, token_hash, validate_password_strength, verify_password
-from app.models import Role, User, UserSession
+from app.models import ApprovalRecord, AuditEvent, CloudEnvironment, Role, User, UserSession, Workflow
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -91,6 +91,46 @@ def change_password(body: PasswordIn, request: Request, sess: UserSession = Depe
     db.commit()
     audit(db, "auth.password_change", user=user, ip=client_ip(request))
     return {"ok": True}
+
+
+class DeleteAccountIn(BaseModel):
+    password: str = Field(min_length=1, max_length=256)
+
+
+@router.delete("/me")
+def delete_account(body: DeleteAccountIn, request: Request, response: Response, sess: UserSession = Depends(get_session), db: Session = Depends(get_db)):
+    """Self-service account deletion. Requires the current password.
+
+    The last active administrator cannot delete itself. If the user has recorded approval
+    decisions, the row is anonymised (so the approval history stays intact) instead of removed.
+    """
+    user = sess.user
+    if not verify_password(body.password, user.password_hash):
+        audit(db, "account.delete", user=user, outcome="failure", ip=client_ip(request), detail={"reason": "bad_password"})
+        raise HTTPException(400, "Password is incorrect")
+    if user.role.name == "admin":
+        others = db.scalars(select(User).join(Role).where(Role.name == "admin", User.is_active.is_(True), User.id != user.id)).first()
+        if not others:
+            raise HTTPException(409, "You are the last active administrator. Create or promote another admin first.")
+    uid, ip = user.id, client_ip(request)
+    audit(db, "account.delete", actor="deleted-user", resource_type="user", resource_id=uid, ip=ip)
+    for s_ in db.scalars(select(UserSession).where(UserSession.user_id == uid)):
+        db.delete(s_)
+    for e in db.scalars(select(AuditEvent).where(AuditEvent.user_id == uid)):
+        e.user_id, e.actor = None, "deleted-user"
+    for w in db.scalars(select(Workflow).where(Workflow.created_by == uid)):
+        w.created_by = None
+    for env in db.scalars(select(CloudEnvironment).where(CloudEnvironment.created_by == uid)):
+        env.created_by = None
+    has_approvals = db.scalars(select(ApprovalRecord).where(ApprovalRecord.user_id == uid)).first() is not None
+    if has_approvals:
+        user.email, user.display_name = f"deleted-{uid[:8]}@deleted.invalid", "Deleted user"
+        user.password_hash, user.is_active, user.preferences = hash_password(new_token()), False, {}
+    else:
+        db.delete(user)
+    db.commit()
+    response.delete_cookie(SESSION_COOKIE, path="/")
+    return {"ok": True, "anonymised": has_approvals}
 
 
 class UserCreate(BaseModel):

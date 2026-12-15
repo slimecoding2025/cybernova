@@ -46,16 +46,16 @@ function Shell() {
   return (
     <div className="flex h-full">
       <AnimatePresence>{showBoot && <BootSequence key="boot" agents={agents.data!} demo={overview.data!.provenance.has_demo} onDone={done} />}</AnimatePresence>
-      <nav aria-label="Primary" className="flex w-14 shrink-0 flex-col border-r border-line bg-obsidian/90 lg:w-60">
-        <div className="flex h-14 items-center gap-3 border-b border-line px-3.5"><Logo /><span className="hidden font-display text-sm tracking-[0.3em] lg:block">CYBERNOVA</span></div>
+      <nav aria-label="Primary" className="flex w-14 shrink-0 flex-col border-r border-line bg-ink/90 lg:w-60">
+        <div className="flex h-14 items-center gap-3 border-b border-line px-3.5"><Logo /><span className="hidden font-display text-sm tracking-[0.18em] lg:block">CYBERNOVA</span></div>
         <ul className="flex-1 space-y-px overflow-y-auto py-2">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <li key={to}>
-              <NavLink to={to} end={end} title={label} className={({ isActive }) => `group relative flex items-center gap-3 px-4 py-2.5 text-[13px] transition-colors ${isActive ? "bg-cyan/[0.07] text-cyan" : "text-silver hover:bg-white/[0.03] hover:text-ice"}`}>
+              <NavLink to={to} end={end} title={label} className={({ isActive }) => `group relative flex items-center gap-3 px-4 py-2.5 text-[13px] transition-colors ${isActive ? "bg-accent/[0.07] text-accent" : "text-silver hover:bg-white/[0.03] hover:text-bone"}`}>
                 {({ isActive }) => (<>
-                  {isActive && <motion.span layoutId="rail" className="absolute inset-y-1 left-0 w-0.5 bg-cyan" />}
+                  {isActive && <motion.span layoutId="rail" className="absolute inset-y-1 left-0 w-0.5 bg-accent" />}
                   <Icon className="h-4 w-4 shrink-0" aria-hidden /><span className="hidden lg:block">{label}</span>
-                  {to === "/response" && pending > 0 && <span className="num ml-auto hidden bg-violet/20 px-1.5 text-[10px] text-violet lg:block">{pending}</span>}
+                  {to === "/response" && pending > 0 && <span className="num ml-auto hidden bg-clay/20 px-1.5 text-[10px] text-clay lg:block">{pending}</span>}
                 </>)}
               </NavLink>
             </li>
@@ -72,10 +72,10 @@ function Shell() {
           <div className="flex items-center gap-4">
             <span className="label hidden sm:inline">Grid</span>
             <div className="flex items-center gap-1.5" aria-label="Agent status strip">{agents.data?.map((a) => <span key={a.key} title={`${a.name}: ${a.state}`}><StateGlyph state={a.state} size={7} /></span>)}</div>
-            {busy > 0 && <span className="label text-cyan">{busy} active</span>}
+            {busy > 0 && <span className="label text-accent">{busy} active</span>}
           </div>
           <div className="flex items-center gap-3">
-            {overview.data?.provenance.has_demo && <span className="border border-violet/50 bg-violet/10 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-violet" title="Synthetic data is loaded. It is labelled wherever it appears.">Demo data loaded</span>}
+            {overview.data?.provenance.has_demo && <span className="border border-clay/50 bg-clay/10 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-clay" title="Synthetic data is loaded. It is labelled wherever it appears.">Demo data loaded</span>}
             {!overview.data?.provenance.has_demo && overview.data && !overview.data.provenance.has_verified && <span className="label text-amber">No data ingested</span>}
           </div>
         </header>

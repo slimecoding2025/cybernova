@@ -57,7 +57,7 @@ export default function ResponseCenter() {
   const [sel, setSel] = useState<string | null>(null);
   return (
     <div>
-      <PageHeader eyebrow="§08 / Response Center" title="Defensive Response" subtitle="GUARDIAN proposes; humans decide. Nothing runs without explicit approval, and external infrastructure is never modified by this platform."
+      <PageHeader eyebrow="Response Center" title="Defensive Response" subtitle="GUARDIAN proposes; humans decide. Nothing runs without explicit approval, and external infrastructure is never modified by this platform."
         actions={<Select label="Status" value={status} onChange={setStatus} options={[{ v: "", l: "All" }, ...["proposed", "dry_run_done", "approved", "executed", "awaiting_manual", "manual_applied", "rejected", "rolled_back"].map((v) => ({ v, l: v.replace("_", " ") }))]} />} />
       {q.isLoading ? <Loading /> : q.isError ? <ErrorState error={q.error} retry={() => q.refetch()} /> : !q.data?.length ? <Empty title="No response proposals" hint="Run the GUARDIAN agent, or a threat-response workflow, to generate proposals." /> : (
         <Panel pad={false}><div className="overflow-x-auto"><table className="w-full"><thead><tr><th className="th">Risk</th><th className="th">Proposal</th><th className="th">Action</th><th className="th">Target</th><th className="th">Status</th><th className="th">Created</th><th className="th">Source</th></tr></thead>

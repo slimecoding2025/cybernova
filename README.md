@@ -2,7 +2,7 @@
 
 # CYBERNOVA
 
-**Cosmic Defense System — a multi-agent cloud-security analysis platform**
+**Multi-agent cloud-security analysis platform**
 
 </div>
 
@@ -84,6 +84,8 @@ docker compose up --build
 Serves API and built UI on `http://localhost:8000`. Migrations run on start. **The Compose file has not been executed in the environment where this repository was authored (no Docker daemon was available); the backend was verified against a real PostgreSQL 16 server instead.**
 
 ## 9. OpenRouter
+
+Deployment (Render + Supabase) and model setup are covered step by step in [docs/DEPLOY.md](docs/DEPLOY.md). Logo and brand assets are in `docs/brand/`.
 
 Set `OPENROUTER_API_KEY` on the server. The key is never sent to the browser. Without it, agents run deterministically and the UI says so. Per-agent models are editable in *Agent Intelligence* or via `MODEL_<AGENT>` env vars.
 

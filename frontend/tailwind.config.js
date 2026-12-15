@@ -4,12 +4,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        obsidian: "#07090F", space: "#0B1020", navy: "#10182A", cyan: { DEFAULT: "#00E5FF", dim: "#0A8FA3" },
-        violet: { DEFAULT: "#8B5CF6", deep: "#6D28D9" }, ice: "#EAF4FF", silver: "#8D9AAA", crit: "#FF4560", ok: "#30D6A0", amber: "#FFB84D",
-        line: "rgba(141,154,170,0.16)",
+        ink: "#0F0F0E", graphite: "#171715", panel: "#201F1C", accent: { DEFAULT: "#C8F25C", dim: "#8FB03A" },
+        clay: { DEFAULT: "#D98B5F", deep: "#A8643C" }, bone: "#ECE7DC", silver: "#9A968B", crit: "#FF5A52", ok: "#4CCB9A", amber: "#F0A640",
+        line: "rgba(236,231,220,0.12)",
       },
       fontFamily: {
-        display: ['"Space Grotesk Variable"', "system-ui", "sans-serif"],
+        display: ['"Bricolage Grotesque Variable"', "system-ui", "sans-serif"],
         sans: ['"Inter Variable"', "system-ui", "sans-serif"],
         mono: ['"JetBrains Mono Variable"', "ui-monospace", "monospace"],
       },

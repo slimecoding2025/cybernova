@@ -21,7 +21,26 @@ function Account() {
         <label className="block"><span className="label">New password (min 12 chars)</span><input type="password" autoComplete="new-password" className="field mt-1.5" value={f.new_password} onChange={(e) => setF({ ...f, new_password: e.target.value })} required minLength={12} /></label>
         <button className="btn" disabled={pw.isPending}>Update password</button>
         {pw.isError && <p role="alert" className="text-sm text-crit">{(pw.error as ApiError).message}</p>}{pw.isSuccess && <p className="text-sm text-ok">Password updated.</p>}</form></Panel>
+      <div className="lg:col-span-2"><DeleteAccount /></div>
     </div>
+  );
+}
+
+function DeleteAccount() {
+  const { logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [pw, setPw] = useState("");
+  const del = useInvalidatingMutation((password: string) => api("/auth/me", { method: "DELETE", json: { password } }), []);
+  return (
+    <Panel title="Delete account" index="C">
+      <p className="text-sm text-silver">Permanently removes your sign-in. Sessions end immediately. If you have recorded approval decisions, they are kept for the audit trail but your name and email are erased.</p>
+      {!open ? <button className="btn btn-danger mt-3" onClick={() => setOpen(true)}>Delete my account</button> : (
+        <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); del.mutate(pw, { onSuccess: () => { void logout().catch(() => undefined); } }); }} aria-label="Confirm account deletion">
+          <label className="block"><span className="label">Enter your password to confirm</span><input type="password" autoComplete="current-password" className="field mt-1.5" value={pw} onChange={(e) => setPw(e.target.value)} required /></label>
+          <div className="flex gap-2"><button className="btn btn-danger" disabled={del.isPending || !pw}>Permanently delete</button><button type="button" className="btn btn-ghost" onClick={() => { setOpen(false); setPw(""); }}>Cancel</button></div>
+          {del.isError && <p role="alert" className="text-sm text-crit">{(del.error as ApiError).message}</p>}
+        </form>)}
+    </Panel>
   );
 }
 
@@ -68,7 +87,7 @@ function System() {
   const row = (k: string, v: unknown) => <div key={k} className="flex justify-between border-b border-line py-1.5 text-sm"><span className="text-silver">{k}</span><span className="num text-xs">{String(v)}</span></div>;
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-5 sm:grid-cols-4"><Panel><Stat label="Version" value={d.version} /></Panel><Panel><Stat label="Database" value={d.database} /></Panel><Panel><Stat label="Rate limiter" value={d.rate_limiter} /></Panel><Panel><Stat label="OpenRouter" value={d.openrouter_configured ? "configured" : "not set"} tone={d.openrouter_configured ? "#30D6A0" : "#FFB84D"} /></Panel></div>
+      <div className="grid grid-cols-2 gap-5 sm:grid-cols-4"><Panel><Stat label="Version" value={d.version} /></Panel><Panel><Stat label="Database" value={d.database} /></Panel><Panel><Stat label="Rate limiter" value={d.rate_limiter} /></Panel><Panel><Stat label="OpenRouter" value={d.openrouter_configured ? "configured" : "not set"} tone={d.openrouter_configured ? "#4CCB9A" : "#F0A640"} /></Panel></div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Security configuration" index="A">{row("Environment", d.environment)}{row("Secure cookies", d.cookie_secure)}{row("Session TTL (min)", d.session_ttl_minutes)}{row("Max failed logins", d.limits.max_failed_logins)}{row("Lockout (min)", d.limits.lockout_minutes)}{row("Rate limit / min", d.limits.rate_limit_per_minute)}{row("Login rate limit / min", d.limits.login_rate_limit_per_minute)}{row("Max upload bytes", d.limits.max_upload_bytes)}{row("CORS origins", d.cors_origins.join(", ") || "none")}</Panel>
         <Panel title="Workflow budgets" index="B">{row("Max steps", d.budgets.max_steps)}{row("Time budget (s)", d.budgets.time_budget_s)}{row("Token budget", d.budgets.token_budget)}{Object.entries(d.counts).map(([k, v]) => row(k, v))}<p className="mt-3 text-xs text-silver">Per-agent models and prompts are edited in Agent Intelligence. Secrets (API key, SECRET_KEY) are environment variables and are never shown here.</p></Panel></div>
@@ -83,6 +102,6 @@ export default function SystemSettings() {
   const { can } = useAuth();
   const [tab, setTab] = useState<Tab>("system");
   const tabs: { id: Tab; label: string }[] = [{ id: "system", label: "System" }, { id: "account", label: "Account" }, ...(can("manage_users") ? [{ id: "users" as Tab, label: "Users" }] : []), ...(can("view_audit") ? [{ id: "audit" as Tab, label: "Audit log" }] : [])];
-  return (<div><PageHeader eyebrow="§10 / System Settings" title="System Settings" subtitle="Security posture, users, audit trail and demonstration data." />
+  return (<div><PageHeader eyebrow="System Settings" title="System Settings" subtitle="Security posture, users, audit trail and demonstration data." />
     <Tabs<Tab> tabs={tabs} value={tab} onChange={setTab} /><div className="mt-5">{tab === "system" ? <System /> : tab === "account" ? <Account /> : tab === "users" ? <Users /> : <Audit />}</div></div>);
 }

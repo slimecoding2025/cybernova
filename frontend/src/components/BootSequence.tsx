@@ -25,16 +25,16 @@ export default function BootSequence({ agents, demo, onDone }: { agents: Agent[]
   }, [reduced, onDone]);
   useEffect(() => { if (step > lines.length + 1) onDone(); }, [step, lines.length, onDone]);
   return (
-    <motion.div className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center bg-obsidian" onClick={onDone}
+    <motion.div className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center bg-ink" onClick={onDone}
       initial={{ opacity: 1 }} exit={{ opacity: 0, filter: "blur(6px)" }} transition={{ duration: 0.6 }} role="dialog" aria-label="Starting CYBERNOVA">
       <div className="grid-bg absolute inset-0 opacity-40" />
       <motion.div initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.8 }} className="relative"><Logo size={72} /></motion.div>
-      <motion.h1 initial={{ opacity: 0, letterSpacing: "0.1em" }} animate={{ opacity: 1, letterSpacing: "0.55em" }} transition={{ duration: 1.2 }} className="relative mt-6 font-display text-3xl font-light">CYBERNOVA</motion.h1>
+      <motion.h1 initial={{ opacity: 0, letterSpacing: "0.1em" }} animate={{ opacity: 1, letterSpacing: "0.3em" }} transition={{ duration: 1.2 }} className="relative mt-6 font-display text-3xl font-semibold">CYBERNOVA</motion.h1>
       <div className="relative mt-8 w-[min(92vw,480px)] space-y-1.5 font-mono text-[11px] tracking-widest text-silver" aria-live="polite">
         <AnimatePresence>
           {lines.slice(0, step).map((l, i) => (
             <motion.div key={l} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-3">
-              <span className="num text-cyan">{String(i + 1).padStart(2, "0")}</span><span className={i === 3 && demo ? "text-violet" : ""}>{l}</span>
+              <span className="num text-accent">{String(i + 1).padStart(2, "0")}</span><span className={i === 3 && demo ? "text-clay" : ""}>{l}</span>
             </motion.div>
           ))}
         </AnimatePresence>

@@ -61,6 +61,15 @@ class Settings(BaseSettings):
     def openrouter_configured(self) -> bool:
         return bool(self.openrouter_api_key)
 
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _normalise_db_url(cls, v: str) -> str:
+        """Accept the URLs hosting providers hand out (Supabase, Render: postgres:// or postgresql://)."""
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
+
     def validate_for_runtime(self) -> None:
         """Fail fast on unsafe production configuration."""
         if self.is_production:

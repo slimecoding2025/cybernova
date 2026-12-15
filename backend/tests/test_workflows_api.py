@@ -253,3 +253,15 @@ def test_alert_evidence_and_incident_detail(seeded):
     full = seeded.get(f"/api/incidents/{inc['id']}").json()
     assert full["timeline"] and full["hypotheses"] and full["alerts"]
     assert seeded.patch(f"/api/alerts/{a['id']}", json={"status": "resolved"}).json()["status"] == "resolved"
+
+
+def test_model_test_endpoint_and_apply_model(admin):
+    r = admin.post("/api/system/test-model", json={})
+    assert r.status_code == 200
+    body = r.json()
+    assert "ok" in body and body["model"]
+    r = admin.post("/api/system/apply-model", json={"model": "openai/gpt-4o-mini"})
+    assert r.status_code == 200 and r.json()["updated"] == 8
+    agents = admin.get("/api/agents").json()
+    assert {a["config"]["model"] for a in agents} == {"openai/gpt-4o-mini"}
+    assert admin.post("/api/system/apply-model", json={"model": "bad model;rm"}).status_code == 422

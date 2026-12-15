@@ -27,14 +27,14 @@ export default function WorkflowLauncher({ onStarted }: { onStarted?: (w: Workfl
     <form onSubmit={submit} className="space-y-3" aria-label="Launch workflow">
       <label className="block"><span className="label">Task for COMMANDER</span>
         <textarea className="field mt-1.5 h-20 resize-none" value={task} onChange={(e) => setTask(e.target.value)} minLength={3} maxLength={4000} required /></label>
-      <div className="flex flex-wrap gap-1.5">{PRESETS.map((p) => <button type="button" key={p} onClick={() => setTask(p)} className="border border-line px-2 py-1 text-[11px] text-silver hover:border-cyan/50 hover:text-ice">{p.split(" ").slice(0, 3).join(" ")}…</button>)}</div>
+      <div className="flex flex-wrap gap-1.5">{PRESETS.map((p) => <button type="button" key={p} onClick={() => setTask(p)} className="border border-line px-2 py-1 text-[11px] text-silver hover:border-accent/50 hover:text-bone">{p.split(" ").slice(0, 3).join(" ")}…</button>)}</div>
       <div className="flex flex-wrap items-end gap-3">
         <label className="block min-w-[180px] flex-1"><span className="label">Scope</span>
           <select className="field mt-1.5" value={env} onChange={(e) => setEnv(e.target.value)}>
             <option value="">All authorised environments</option>
             {envs.data?.filter((x) => x.authorized).map((x) => <option key={x.id} value={x.id}>{x.name}{x.source === "demo" ? " (demo)" : ""}</option>)}
           </select></label>
-        <label className="flex items-center gap-2 pb-2 text-xs text-silver"><input type="checkbox" checked={dry} onChange={(e) => setDry(e.target.checked)} className="accent-cyan" /> Dry-run proposals</label>
+        <label className="flex items-center gap-2 pb-2 text-xs text-silver"><input type="checkbox" checked={dry} onChange={(e) => setDry(e.target.checked)} className="accent-accent" /> Dry-run proposals</label>
         <button className="btn" disabled={m.isPending}><Play className="h-3.5 w-3.5" />{m.isPending ? "Dispatching" : "Execute"}</button>
       </div>
       {m.isError && <p role="alert" className="text-sm text-crit">{(m.error as ApiError).message}</p>}

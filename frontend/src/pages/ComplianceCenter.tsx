@@ -13,15 +13,15 @@ export default function ComplianceCenter() {
   const d = s.data;
   return (
     <div>
-      <PageHeader eyebrow="§06 / Compliance Center" title="Compliance Posture" subtitle="Deterministic checks of asset configuration against 21 CIS-inspired baseline rules. Unknown configuration is reported as 'unknown', never as a pass."
+      <PageHeader eyebrow="Compliance Center" title="Compliance Posture" subtitle="Deterministic checks of asset configuration against 21 CIS-inspired baseline rules. Unknown configuration is reported as 'unknown', never as a pass."
         actions={<Select label="Status" value={status} onChange={setStatus} options={[{ v: "failed", l: "failed" }, { v: "passed", l: "passed" }, { v: "", l: "all" }]} />} />
       <p className="mb-4 border border-line p-3 text-xs text-silver">Rules are CIS-inspired and are not a certified audit. They cover only the configuration data you uploaded.</p>
       <div className="mb-5 grid grid-cols-2 gap-5 sm:grid-cols-4">
-        <Panel><Stat label="Score" value={d.score == null ? "n/a" : `${d.score}%`} tone="#30D6A0" sub={d.score == null ? "no checks yet" : undefined} /></Panel>
-        <Panel><Stat label="Passed" value={d.passed} tone="#30D6A0" /></Panel><Panel><Stat label="Failed" value={d.failed} tone="#FF4560" /></Panel>
+        <Panel><Stat label="Score" value={d.score == null ? "n/a" : `${d.score}%`} tone="#4CCB9A" sub={d.score == null ? "no checks yet" : undefined} /></Panel>
+        <Panel><Stat label="Passed" value={d.passed} tone="#4CCB9A" /></Panel><Panel><Stat label="Failed" value={d.failed} tone="#FF5A52" /></Panel>
         <Panel><Stat label="Failed critical/high" value={(d.failed_by_severity?.critical ?? 0) + (d.failed_by_severity?.high ?? 0)} tone={SEV_COLOR.high} /></Panel></div>
       {Object.keys(d.by_framework ?? {}).length > 0 && <Panel title="By framework" index="A" className="mb-5"><div className="space-y-3">{Object.entries<any>(d.by_framework).map(([k, v]) => (
-        <div key={k}><div className="mb-1 flex justify-between text-sm"><span className="num">{k}</span><span className="num text-xs text-silver">{v.passed} / {v.passed + v.failed} passed</span></div><Bar value={v.passed} max={Math.max(1, v.passed + v.failed)} color="#30D6A0" /></div>))}</div></Panel>}
+        <div key={k}><div className="mb-1 flex justify-between text-sm"><span className="num">{k}</span><span className="num text-xs text-silver">{v.passed} / {v.passed + v.failed} passed</span></div><Bar value={v.passed} max={Math.max(1, v.passed + v.failed)} color="#4CCB9A" /></div>))}</div></Panel>}
       {f.isLoading ? <Loading /> : f.isError ? <ErrorState error={f.error} retry={() => f.refetch()} /> : !f.data?.length ? <Empty title="No compliance findings" hint="Run the SENTINEL agent on a registered environment with inventory." /> : (
         <Panel title="Controls" index="B" pad={false}><ul>{f.data.map((x) => (
           <li key={x.id} className="border-b border-line last:border-0"><button className="flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-white/[0.03]" aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)}>

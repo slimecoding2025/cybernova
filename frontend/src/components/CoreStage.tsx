@@ -29,7 +29,7 @@ export default function CoreStage({ agents }: { agents: Agent[] }) {
       </div>
       {!gl && <div className="label absolute left-3 top-3 text-amber">WebGL unavailable — 2D topology</div>}
       {h && (
-        <div className="hud pointer-events-none absolute left-3 top-3 w-64 bg-obsidian/90 p-3" role="status">
+        <div className="hud pointer-events-none absolute left-3 top-3 w-64 bg-ink/90 p-3" role="status">
           <div className="flex items-center justify-between"><span className="font-display text-sm tracking-widest">{h.name}</span><StateGlyph state={h.state} showLabel /></div>
           <div className="label mt-1">{h.role}</div>
           <p className="mt-2 text-xs text-silver">{h.description}</p>
@@ -40,7 +40,7 @@ export default function CoreStage({ agents }: { agents: Agent[] }) {
         {agents.map((a) => (
           <li key={a.key}>
             <button onClick={() => onSelect(a.key)} onMouseEnter={() => setHover(a.key)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(a.key)} onBlur={() => setHover(null)}
-              className="flex items-center gap-2 border border-line bg-obsidian/70 px-2.5 py-1 backdrop-blur hover:border-cyan/50" aria-label={`${a.name}: ${a.state}`}>
+              className="flex items-center gap-2 border border-line bg-ink/70 px-2.5 py-1 backdrop-blur hover:border-accent/50" aria-label={`${a.name}: ${a.state}`}>
               <StateGlyph state={a.state} size={8} />
               <span className="font-mono text-[10px] uppercase tracking-widest" style={{ color: a.state === "idle" ? undefined : STATE_COLOR[a.state] }}>{a.name}</span>
             </button>

@@ -61,12 +61,12 @@ export default function CloudObservatory() {
   const exposed = (assets.data ?? []).filter((a) => a.exposure === "public");
   return (
     <div>
-      <PageHeader eyebrow="§03 / Cloud Observatory" title="Infrastructure Observatory" subtitle="Registered environments, inventory, relationships and exposure." />
+      <PageHeader eyebrow="Cloud Observatory" title="Infrastructure Observatory" subtitle="Registered environments, inventory, relationships and exposure." />
       <div className="mb-5 grid grid-cols-2 gap-5 sm:grid-cols-4">
         <Panel><Stat label="Environments" value={envs.data!.filter((e) => e.authorized).length} /></Panel>
         <Panel><Stat label="Assets" value={assets.data!.length} /></Panel>
-        <Panel><Stat label="Publicly exposed" value={exposed.length} tone={exposed.length ? "#FFB84D" : undefined} /></Panel>
-        <Panel><Stat label="Quarantined" value={assets.data!.filter((a) => a.quarantined).length} tone="#FF4560" /></Panel>
+        <Panel><Stat label="Publicly exposed" value={exposed.length} tone={exposed.length ? "#F0A640" : undefined} /></Panel>
+        <Panel><Stat label="Quarantined" value={assets.data!.filter((a) => a.quarantined).length} tone="#FF5A52" /></Panel>
       </div>
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[{ id: "topology", label: "Topology" }, { id: "inventory", label: "Inventory", count: assets.data!.length }, { id: "environments", label: "Environments", count: envs.data!.length }, { id: "providers", label: "Providers" }]} />
       <div className="mt-5">

@@ -1,8 +1,8 @@
 import type { AgentState, Severity } from "./api";
 
-export const SEV_COLOR: Record<Severity, string> = { critical: "#FF4560", high: "#FFB84D", medium: "#A78BFA", low: "#00E5FF", info: "#8D9AAA" };
+export const SEV_COLOR: Record<Severity, string> = { critical: "#FF5A52", high: "#F0A640", medium: "#D8C26A", low: "#7FB2E5", info: "#9A968B" };
 export const SEV_ORDER: Severity[] = ["critical", "high", "medium", "low", "info"];
-export const STATE_COLOR: Record<AgentState, string> = { idle: "#8D9AAA", processing: "#00E5FF", completed: "#30D6A0", warning: "#FFB84D", error: "#FF4560" };
+export const STATE_COLOR: Record<AgentState, string> = { idle: "#9A968B", processing: "#C8F25C", completed: "#4CCB9A", warning: "#F0A640", error: "#FF5A52" };
 export const STATE_LABEL: Record<AgentState, string> = { idle: "Idle", processing: "Processing", completed: "Completed", warning: "Warning", error: "Error" };
 
 export const fmtNum = (n: number | null | undefined) => (n == null ? "—" : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(n));

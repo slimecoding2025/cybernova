@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import json
 import time
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, Field
 from sqlalchemy import case, func, select, text
 from sqlalchemy.orm import Session
 
@@ -16,6 +18,7 @@ from app.core.db import get_db
 from app.core.middleware import client_ip
 from app.models import (
     Agent,
+    AgentConfig,
     AgentExecution,
     AuditEvent,
     CloudEnvironment,
@@ -181,3 +184,49 @@ def prefs(body: dict, user: User = Depends(current_user), db: Session = Depends(
     user.preferences = {**(user.preferences or {}), **clean}
     db.commit()
     return user.preferences
+
+
+class ModelTestIn(BaseModel):
+    model: str | None = Field(None, max_length=120, pattern=r"^[A-Za-z0-9_.:/\-]+$")
+
+
+@router.post("/api/system/test-model")
+async def test_model(body: ModelTestIn, request: Request, user: User = Depends(require("manage_agents")), db: Session = Depends(get_db)):
+    """Send one tiny JSON request to the configured provider so operators can verify the key and model."""
+    from app.providers.base import LLMRequest, ProviderError
+    provider = request.app.state.gateway.provider
+    model = body.model or get_settings().default_model
+    if not provider.configured:
+        return {"ok": False, "model": model, "error_kind": "not_configured",
+                "error_message": "OPENROUTER_API_KEY is not set on the server. Set it and restart."}
+    req = LLMRequest(system="You reply with JSON only.", user='Reply with exactly this JSON: {"status":"ok","word":"nova"}',
+                     model=model, temperature=0, max_tokens=60, timeout_s=45, json_mode=True)
+    try:
+        r = await provider.complete(req)
+    except ProviderError as e:
+        audit(db, "system.test_model", user=user, outcome="failure", ip=client_ip(request), detail={"model": model, "kind": e.kind})
+        return {"ok": False, "model": model, "error_kind": e.kind, "error_message": str(e)[:300], "attempts": e.attempts}
+    try:
+        valid = json.loads(r.content.strip().strip("`").removeprefix("json").strip()).get("status") == "ok"
+    except (ValueError, AttributeError):
+        valid = False
+    audit(db, "system.test_model", user=user, ip=client_ip(request), detail={"model": model, "json_valid": valid})
+    return {"ok": True, "model": r.model, "latency_ms": r.latency_ms, "tokens": r.total_tokens, "cost_usd": r.cost_usd,
+            "json_valid": valid, "sample": r.content[:200]}
+
+
+class ApplyModelIn(BaseModel):
+    model: str = Field(min_length=3, max_length=120, pattern=r"^[A-Za-z0-9_.:/\-]+$")
+
+
+@router.post("/api/system/apply-model")
+def apply_model(body: ApplyModelIn, request: Request, user: User = Depends(require("manage_agents")), db: Session = Depends(get_db)):
+    """Set the same model on every agent (existing agent configs otherwise keep the model they were created with)."""
+    rows = list(db.scalars(select(AgentConfig)))
+    if not rows:
+        raise HTTPException(404, "No agent configuration found")
+    for c in rows:
+        c.model = body.model
+    db.commit()
+    audit(db, "system.apply_model", user=user, ip=client_ip(request), detail={"model": body.model, "agents": len(rows)})
+    return {"updated": len(rows), "model": body.model}

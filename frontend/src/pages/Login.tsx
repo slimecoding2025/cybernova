@@ -20,7 +20,7 @@ export default function Login() {
   return (
     <main className="grid-bg relative flex min-h-full items-center justify-center p-6">
       <motion.form onSubmit={submit} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="hud w-full max-w-sm p-7" aria-label="Sign in">
-        <div className="flex items-center gap-3"><Logo size={34} /><div><div className="font-display text-xl tracking-[0.3em]">CYBERNOVA</div><div className="label">Cosmic Defense System</div></div></div>
+        <div className="flex items-center gap-3"><Logo size={34} /><div><div className="font-display text-xl tracking-[0.18em]">CYBERNOVA</div><div className="label">Security operations console</div></div></div>
         <div className="mt-7 space-y-4">
           <label className="block"><span className="label">Operator email</span>
             <input className="field mt-1.5" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>

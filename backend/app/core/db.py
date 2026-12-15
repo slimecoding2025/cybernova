@@ -30,7 +30,8 @@ def make_engine(url: str | None = None) -> Engine:
             cur.close()
 
         return eng
-    return create_engine(url, pool_pre_ping=True, pool_size=10, max_overflow=10)
+    # prepare_threshold=None: compatible with PgBouncer / Supabase transaction pooler (port 6543).
+    return create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=5, connect_args={"prepare_threshold": None})
 
 
 engine: Engine = make_engine()

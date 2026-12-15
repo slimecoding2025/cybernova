@@ -114,6 +114,13 @@ async def test_in_body_rate_limit_error():
 
 def test_status_columns_fit_longest_values():
     """Regression: PostgreSQL enforces VARCHAR length (SQLite does not)."""
-    from app.models import Workflow, RemediationProposal
+    from app.models import RemediationProposal, Workflow
     assert Workflow.__table__.c.status.type.length >= len("completed_with_warnings")
     assert RemediationProposal.__table__.c.status.type.length >= len("awaiting_manual")
+
+
+def test_database_url_is_normalised_for_hosted_postgres(monkeypatch):
+    from app.core.config import Settings
+    for raw in ("postgres://u:p@h:5432/d", "postgresql://u:p@h:5432/d"):
+        assert Settings(DATABASE_URL=raw).database_url == "postgresql+psycopg://u:p@h:5432/d"
+    assert Settings(DATABASE_URL="sqlite:///x.db").database_url == "sqlite:///x.db"

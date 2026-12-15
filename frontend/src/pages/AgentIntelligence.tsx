@@ -22,7 +22,7 @@ function ConfigForm({ agent }: { agent: Agent }) {
         <label><span className="label">Max tokens</span><input className="field mt-1.5" type="number" min="128" max="16000" value={f.max_tokens} onChange={(e) => setF({ ...f, max_tokens: +e.target.value })} disabled={ro} /></label>
         <label><span className="label">Timeout (s)</span><input className="field mt-1.5" type="number" min="5" max="300" value={f.timeout_s} onChange={(e) => setF({ ...f, timeout_s: +e.target.value })} disabled={ro} /></label>
       </div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-cyan" checked={f.enabled} onChange={(e) => setF({ ...f, enabled: e.target.checked })} disabled={ro} /> Agent enabled</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-accent" checked={f.enabled} onChange={(e) => setF({ ...f, enabled: e.target.checked })} disabled={ro} /> Agent enabled</label>
       <label className="block"><span className="label">System prompt override (blank = built-in prompt)</span><textarea className="field mt-1.5 h-32" value={f.prompt} onChange={(e) => setF({ ...f, prompt: e.target.value })} disabled={ro} placeholder={agent.config.default_system_prompt} maxLength={8000} /></label>
       <p className="text-xs text-silver">Safety rules, the untrusted-data notice and the output schema are always appended server-side and cannot be removed by an override.</p>
       {m.isError && <p role="alert" className="text-sm text-crit">{(m.error as ApiError).message}</p>}
@@ -44,7 +44,7 @@ function History({ agent }: { agent: Agent }) {
       <tbody>{ex.data.map((e) => (
         <tr key={e.id} className="cursor-pointer hover:bg-white/[0.03]" onClick={() => setSel(e.id)} tabIndex={0} onKeyDown={(k) => k.key === "Enter" && setSel(e.id)}>
           <td className="td num text-xs">{ago(e.started_at)}</td>
-          <td className="td"><span className={`num text-xs uppercase ${e.status === "succeeded" ? "text-ok" : e.status === "degraded" ? "text-amber" : e.status === "running" ? "text-cyan" : "text-crit"}`}>{e.status}</span></td>
+          <td className="td"><span className={`num text-xs uppercase ${e.status === "succeeded" ? "text-ok" : e.status === "degraded" ? "text-amber" : e.status === "running" ? "text-accent" : "text-crit"}`}>{e.status}</span></td>
           <td className="td num max-w-[180px] truncate text-xs text-silver">{e.model}</td><td className="td num text-xs">{fmtNum(e.prompt_tokens + e.completion_tokens)}</td><td className="td num text-xs">{fmtMs(e.latency_ms)}</td></tr>))}</tbody></table>
     <Drawer open={!!sel} onClose={() => setSel(null)} title={`${agent.name} · execution`}>
       {detail.isLoading ? <Loading /> : detail.isError ? <ErrorState error={detail.error} /> : detail.data && (
@@ -70,11 +70,11 @@ export default function AgentIntelligence() {
   const sel = agents.find((a) => a.key === params.get("agent")) ?? agents[0];
   return (
     <div>
-      <PageHeader eyebrow="§02 / Agent Intelligence" title="Specialised Agents" subtitle="Each agent has its own tools, deterministic analysis core, output schema and permissions. None can run shell commands or change infrastructure." />
+      <PageHeader eyebrow="Agent Intelligence" title="Specialised Agents" subtitle="Each agent has its own tools, deterministic analysis core, output schema and permissions. None can run shell commands or change infrastructure." />
       <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <ul className="space-y-px" aria-label="Agents">
           {agents.map((a) => (
-            <li key={a.key}><button onClick={() => setParams({ agent: a.key })} aria-current={a.key === sel.key} className={`flex w-full items-center gap-3 border border-line px-3.5 py-3 text-left transition-colors ${a.key === sel.key ? "border-cyan/50 bg-cyan/[0.06]" : "hover:bg-white/[0.03]"}`}>
+            <li key={a.key}><button onClick={() => setParams({ agent: a.key })} aria-current={a.key === sel.key} className={`flex w-full items-center gap-3 border border-line px-3.5 py-3 text-left transition-colors ${a.key === sel.key ? "border-accent/50 bg-accent/[0.06]" : "hover:bg-white/[0.03]"}`}>
               <span className="num w-5 text-[11px] text-silver">{String(a.number).padStart(2, "0")}</span>
               <span className="min-w-0 flex-1"><span className="block font-display text-sm tracking-widest">{a.name}</span><span className="label block truncate">{a.role}</span></span>
               <StateGlyph state={a.state} /></button></li>))}
@@ -89,7 +89,7 @@ export default function AgentIntelligence() {
           <div className="mt-5">
             {tab === "profile" && (
               <div className="grid gap-6 md:grid-cols-2">
-                <div><div className="label mb-2">Responsibilities</div><ul className="space-y-1.5 text-sm">{sel.responsibilities.map((r) => <li key={r} className="flex gap-2"><span className="text-cyan">▸</span>{r}</li>)}</ul></div>
+                <div><div className="label mb-2">Responsibilities</div><ul className="space-y-1.5 text-sm">{sel.responsibilities.map((r) => <li key={r} className="flex gap-2"><span className="text-accent">▸</span>{r}</li>)}</ul></div>
                 <div className="space-y-4">
                   <div><div className="label mb-2">Current model</div><div className="num text-sm">{sel.config.model}</div></div>
                   <div><div className="label mb-2">Allowed tools ({sel.tools.length})</div><div className="flex flex-wrap gap-1.5">{sel.tools.length ? sel.tools.map((t) => <span key={t} className="num border border-line px-1.5 py-0.5 text-[11px]">{t}</span>) : <span className="text-sm text-silver">None — COMMANDER consumes agent results only</span>}</div></div>

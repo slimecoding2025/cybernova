@@ -16,7 +16,7 @@ export default function ThreatIntelligence() {
   const set = useInvalidatingMutation((v: { id: string; status: string }) => api(`/alerts/${v.id}`, { method: "PATCH", json: { status: v.status } }), [...ALL_DATA_KEYS, ["alert", sel ?? ""]]);
   return (
     <div>
-      <PageHeader eyebrow="§04 / Threat Intelligence" title="Threat Alerts" subtitle="Rule-based detections over uploaded log events, assessed by PHANTOM. Each alert links to its raw evidence."
+      <PageHeader eyebrow="Threat Intelligence" title="Threat Alerts" subtitle="Rule-based detections over uploaded log events, assessed by PHANTOM. Each alert links to its raw evidence."
         actions={<><Select label="Severity" value={sev} onChange={setSev} options={[{ v: "", l: "All" }, ...["critical", "high", "medium", "low"].map((v) => ({ v, l: v }))]} /><Select label="Status" value={status} onChange={setStatus} options={[{ v: "", l: "All" }, ...["new", "investigating", "resolved", "false_positive"].map((v) => ({ v, l: v.replace("_", " ") }))]} /></>} />
       {q.isLoading ? <Loading /> : q.isError ? <ErrorState error={q.error} retry={() => q.refetch()} /> : !q.data?.length ? (
         <Empty title="No alerts" hint="Upload authentication/network log events under Cloud Observatory → Environments, then run the PHANTOM agent or a threat hunt." />
@@ -31,7 +31,7 @@ export default function ThreatIntelligence() {
           <div className="space-y-5">
             <div className="flex items-start justify-between gap-3"><div><div className="font-display text-lg">{d.data.title}</div><div className="mt-1 flex items-center gap-3"><SevTag severity={d.data.severity} /><SourceTag source={d.data.source} /></div></div></div>
             <p className="text-sm text-silver">{d.data.description}</p>
-            {d.data.source === "demo" && <p className="border border-violet/40 bg-violet/5 p-3 text-xs text-violet">Synthetic demonstration alert. It does not represent activity in a real environment.</p>}
+            {d.data.source === "demo" && <p className="border border-clay/40 bg-clay/5 p-3 text-xs text-clay">Synthetic demonstration alert. It does not represent activity in a real environment.</p>}
             <div className="grid grid-cols-2 gap-4 text-sm"><div><div className="label">Actors</div><div className="num">{(d.data.indicators?.actors ?? []).join(", ") || "—"}</div></div><div><div className="label">Source IPs</div><div className="num">{(d.data.indicators?.src_ips ?? []).join(", ") || "—"}</div></div>
               <div><div className="label">Related assets</div><div className="num">{d.data.related_assets.join(", ") || "—"}</div></div><div><div className="label">Window</div><div className="num text-xs">{fmtTime(d.data.first_seen)} → {fmtTime(d.data.last_seen)}</div></div></div>
             {d.data.incident_id && <Link className="btn inline-flex" to={`/investigations?incident=${d.data.incident_id}`}>Open investigation</Link>}

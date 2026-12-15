@@ -9,8 +9,8 @@ export function Panel({ title, index, right, children, className = "", pad = tru
       {title && (
         <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
           <div className="flex items-baseline gap-2.5">
-            {index && <span className="num text-[10px] text-cyan/80">{index}</span>}
-            <h2 className="font-display text-[13px] font-medium uppercase tracking-[0.14em] text-ice">{title}</h2>
+            {index && <span className="num text-[10px] text-accent/80">{index}</span>}
+            <h2 className="font-display text-[15px] font-semibold tracking-tight text-bone">{title}</h2>
           </div>
           {right}
         </header>
@@ -24,7 +24,7 @@ export function PageHeader({ eyebrow, title, subtitle, actions }: { eyebrow: str
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <div className="label text-cyan/80">{eyebrow}</div>
+        <div className="label text-accent/80">{eyebrow}</div>
         <h1 className="mt-1 font-display text-2xl font-medium tracking-tight sm:text-3xl">{title}</h1>
         {subtitle && <p className="mt-1 max-w-2xl text-sm text-silver">{subtitle}</p>}
       </div>
@@ -34,7 +34,7 @@ export function PageHeader({ eyebrow, title, subtitle, actions }: { eyebrow: str
 }
 
 export function SevTag({ severity }: { severity: Severity | string }) {
-  const c = SEV_COLOR[severity as Severity] ?? "#8D9AAA";
+  const c = SEV_COLOR[severity as Severity] ?? "#9A968B";
   return (
     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-widest" style={{ color: c }}>
       <span aria-hidden className="inline-block h-2 w-2 rotate-45" style={{ background: severity === "critical" ? c : "transparent", border: `1px solid ${c}` }} />
@@ -62,7 +62,7 @@ export function StateGlyph({ state, size = 10, showLabel = false }: { state: Age
 
 export function SourceTag({ source }: { source: Source | string }) {
   return source === "demo"
-    ? <span title="Synthetic demonstration data — not a verified detection" className="border border-violet/50 px-1.5 py-px font-mono text-[9px] uppercase tracking-widest text-violet">Demo</span>
+    ? <span title="Synthetic demonstration data — not a verified detection" className="border border-clay/50 px-1.5 py-px font-mono text-[9px] uppercase tracking-widest text-clay">Demo</span>
     : <span title="Derived from uploaded scan/inventory data" className="border border-ok/40 px-1.5 py-px font-mono text-[9px] uppercase tracking-widest text-ok">Scan</span>;
 }
 
@@ -79,7 +79,7 @@ export function Stat({ label, value, sub, tone }: { label: string; value: ReactN
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
     <div role="status" className="flex items-center gap-3 p-6 font-mono text-xs uppercase tracking-widest text-silver">
-      <Loader2 className="h-4 w-4 animate-spin text-cyan" /> {label}…
+      <Loader2 className="h-4 w-4 animate-spin text-accent" /> {label}…
     </div>
   );
 }
@@ -88,8 +88,8 @@ export function ErrorState({ error, retry }: { error: unknown; retry?: () => voi
   const e = error instanceof ApiError ? error : null;
   return (
     <div role="alert" className="border border-crit/40 bg-crit/5 p-5">
-      <div className="flex items-center gap-2 font-display text-sm uppercase tracking-widest text-crit"><AlertTriangle className="h-4 w-4" /> {e && e.status === 403 ? "Access denied" : "Request failed"}</div>
-      <p className="mt-2 text-sm text-ice/90">{e?.message ?? "Something went wrong while loading this data."}</p>
+      <div className="flex items-center gap-2 font-display text-base font-semibold text-crit"><AlertTriangle className="h-4 w-4" /> {e && e.status === 403 ? "Access denied" : "Request failed"}</div>
+      <p className="mt-2 text-sm text-bone/90">{e?.message ?? "Something went wrong while loading this data."}</p>
       {e && e.status > 0 && <p className="num mt-1 text-[11px] text-silver">HTTP {e.status}</p>}
       {retry && <button className="btn mt-3" onClick={retry}>Retry</button>}
     </div>
@@ -100,7 +100,7 @@ export function Empty({ title, hint, action, icon }: { title: string; hint?: Rea
   return (
     <div className="grid-bg flex flex-col items-center justify-center gap-2 border border-dashed border-line px-6 py-12 text-center">
       <div className="text-silver/70">{icon ?? <Inbox className="h-7 w-7" />}</div>
-      <div className="font-display text-sm uppercase tracking-widest">{title}</div>
+      <div className="font-display text-base font-semibold">{title}</div>
       {hint && <div className="max-w-md text-sm text-silver">{hint}</div>}
       {action && <div className="mt-2">{action}</div>}
     </div>
@@ -117,11 +117,11 @@ export function Drawer({ open, onClose, title, children, width = "max-w-2xl" }: 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-modal="true" aria-label={title}>
-      <button aria-label="Close panel" className="absolute inset-0 bg-obsidian/70 backdrop-blur-[2px]" onClick={onClose} />
-      <div className={`relative h-full w-full ${width} overflow-y-auto border-l border-cyan/30 bg-space`}>
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-space/95 px-5 py-3 backdrop-blur">
-          <h2 className="font-display text-sm uppercase tracking-[0.14em]">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="text-silver hover:text-ice"><X className="h-4 w-4" /></button>
+      <button aria-label="Close panel" className="absolute inset-0 bg-ink/70 backdrop-blur-[2px]" onClick={onClose} />
+      <div className={`relative h-full w-full ${width} overflow-y-auto border-l border-accent/30 bg-graphite`}>
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-graphite/95 px-5 py-3 backdrop-blur">
+          <h2 className="font-display text-base font-semibold">{title}</h2>
+          <button onClick={onClose} aria-label="Close" className="text-silver hover:text-bone"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-5">{children}</div>
       </div>
@@ -134,7 +134,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
     <div role="tablist" className="flex flex-wrap gap-px border-b border-line">
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
-          className={`px-4 py-2 font-mono text-[11px] uppercase tracking-widest transition-colors ${value === t.id ? "border-b-2 border-cyan text-cyan" : "text-silver hover:text-ice"}`}>
+          className={`px-4 py-2 text-[13px] font-medium transition-colors ${value === t.id ? "border-b-2 border-accent text-accent" : "text-silver hover:text-bone"}`}>
           {t.label}{t.count != null && <span className="num ml-2 text-silver">{t.count}</span>}
         </button>
       ))}
@@ -154,9 +154,9 @@ export function Select({ value, onChange, options, label }: { value: string; onC
 }
 
 export function Json({ data, max = 400 }: { data: unknown; max?: number }) {
-  return <pre className="num max-h-[400px] overflow-auto whitespace-pre-wrap break-words border border-line bg-obsidian/60 p-3 text-[11px] leading-relaxed text-ice/85" style={{ maxHeight: max }}>{JSON.stringify(data, null, 2)}</pre>;
+  return <pre className="num max-h-[400px] overflow-auto whitespace-pre-wrap break-words border border-line bg-ink/60 p-3 text-[11px] leading-relaxed text-bone/85" style={{ maxHeight: max }}>{JSON.stringify(data, null, 2)}</pre>;
 }
 
-export function Bar({ value, max, color = "#00E5FF" }: { value: number; max: number; color?: string }) {
+export function Bar({ value, max, color = "#C8F25C" }: { value: number; max: number; color?: string }) {
   return <div className="h-1 w-full bg-white/5"><div className="h-full" style={{ width: `${max ? Math.min(100, (value / max) * 100) : 0}%`, background: color }} /></div>;
 }

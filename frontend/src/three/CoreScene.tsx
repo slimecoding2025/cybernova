@@ -31,7 +31,7 @@ function Particles({ count = 520, reduced }: { count?: number; reduced: boolean 
   }, [count]);
   useFrame((_, d) => { if (!reduced) ref.current.rotation.y += d * 0.012; });
   useEffect(() => () => geo.dispose(), [geo]);
-  return <points ref={ref} geometry={geo}><pointsMaterial size={0.028} color="#8D9AAA" transparent opacity={0.55} sizeAttenuation depthWrite={false} /></points>;
+  return <points ref={ref} geometry={geo}><pointsMaterial size={0.028} color="#9A968B" transparent opacity={0.55} sizeAttenuation depthWrite={false} /></points>;
 }
 
 function Core({ reduced, busy }: { reduced: boolean; busy: boolean }) {
@@ -51,13 +51,13 @@ function Core({ reduced, busy }: { reduced: boolean; busy: boolean }) {
   });
   return (
     <group>
-      <mesh ref={inner}><icosahedronGeometry args={[0.62, 1]} /><meshStandardMaterial color="#8B5CF6" emissive="#6D28D9" emissiveIntensity={1.7} metalness={0.4} roughness={0.25} flatShading /></mesh>
-      <mesh><sphereGeometry args={[0.3, 24, 24]} /><meshBasicMaterial color="#00E5FF" /></mesh>
-      <mesh ref={shell}><icosahedronGeometry args={[1.05, 1]} /><meshBasicMaterial color="#00E5FF" wireframe transparent opacity={0.28} /></mesh>
-      <mesh ref={ring1} rotation={[Math.PI / 2.4, 0, 0]}><torusGeometry args={[1.55, 0.008, 8, 128]} /><meshBasicMaterial color="#00E5FF" transparent opacity={0.7} /></mesh>
-      <mesh ref={ring2} rotation={[Math.PI / 3, 0.6, 0]}><torusGeometry args={[1.85, 0.006, 8, 128]} /><meshBasicMaterial color="#8B5CF6" transparent opacity={0.65} /></mesh>
-      <pointLight color="#8B5CF6" intensity={14} distance={9} />
-      <pointLight color="#00E5FF" intensity={6} distance={7} position={[0, 0, 0.5]} />
+      <mesh ref={inner}><icosahedronGeometry args={[0.62, 1]} /><meshStandardMaterial color="#D98B5F" emissive="#A8643C" emissiveIntensity={1.7} metalness={0.4} roughness={0.25} flatShading /></mesh>
+      <mesh><sphereGeometry args={[0.3, 24, 24]} /><meshBasicMaterial color="#C8F25C" /></mesh>
+      <mesh ref={shell}><icosahedronGeometry args={[1.05, 1]} /><meshBasicMaterial color="#C8F25C" wireframe transparent opacity={0.28} /></mesh>
+      <mesh ref={ring1} rotation={[Math.PI / 2.4, 0, 0]}><torusGeometry args={[1.55, 0.008, 8, 128]} /><meshBasicMaterial color="#C8F25C" transparent opacity={0.7} /></mesh>
+      <mesh ref={ring2} rotation={[Math.PI / 3, 0.6, 0]}><torusGeometry args={[1.85, 0.006, 8, 128]} /><meshBasicMaterial color="#D98B5F" transparent opacity={0.65} /></mesh>
+      <pointLight color="#D98B5F" intensity={14} distance={9} />
+      <pointLight color="#C8F25C" intensity={6} distance={7} position={[0, 0, 0.5]} />
     </group>
   );
 }
@@ -73,7 +73,7 @@ function Station({ agent, index, pos, reduced, onHover, onSelect }: { agent: Cor
   const color = STATE_COLOR[agent.state];
   const lineObj = useMemo(() => {
     const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), pos]);
-    return new THREE.Line(g, new THREE.LineBasicMaterial({ color: "#8D9AAA", transparent: true, opacity: 0.22 }));
+    return new THREE.Line(g, new THREE.LineBasicMaterial({ color: "#9A968B", transparent: true, opacity: 0.22 }));
   }, [pos]);
   useEffect(() => () => { lineObj.geometry.dispose(); (lineObj.material as THREE.Material).dispose(); }, [lineObj]);
   useEffect(() => { (lineObj.material as THREE.LineBasicMaterial).color.set(color); }, [color, lineObj]);
@@ -137,7 +137,7 @@ function Links({ stations }: { stations: THREE.Vector3[] }) {
     const pts: THREE.Vector3[] = [];
     for (let i = 0; i < 7; i++) { pts.push(stations[i], stations[(i + 1) % 7]); }
     pts.push(stations[7], stations[0], stations[7], stations[3]);
-    const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: "#8B5CF6", transparent: true, opacity: 0.18 }));
+    const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: "#D98B5F", transparent: true, opacity: 0.18 }));
     return l;
   }, [stations]);
   useEffect(() => () => { obj.geometry.dispose(); (obj.material as THREE.Material).dispose(); }, [obj]);
@@ -151,7 +151,7 @@ function CoreSceneImpl({ agents, reduced, onHover, onSelect }: Props) {
   return (
     <Canvas dpr={[1, 1.6]} frameloop={reduced ? "demand" : "always"} camera={{ position: [0, 1.3, 8.2], fov: 42 }}
       gl={{ antialias: true, alpha: true, powerPreference: "default" }} onPointerMissed={() => onHover(null)} aria-label="CYBERNOVA core with eight agent nodes">
-      <fog attach="fog" args={["#07090F", 8, 22]} />
+      <fog attach="fog" args={["#0F0F0E", 8, 22]} />
       <ambientLight intensity={0.35} />
       <Particles reduced={reduced} />
       <Rig reduced={reduced}>
